@@ -6,28 +6,22 @@ import "core:time"
 import "core:strings"
 import "core:unicode/utf8"
 
-pre_calculate_distances :: proc(distances: ^map[[2]rune]int)  #no_bounds_check {
+pre_calculate_distances :: proc(distances: ^map[[2]byte]int)  #no_bounds_check {
     colors := "roygbv"
-    runes := utf8.string_to_runes(colors)
-
-    distance := 6
     for i := 0; i < 6; i += 1 {
         for j := 0; j < 6; j += 1 {
-            from_pos := strings.index_rune(colors, runes[i])
-            to_pos := strings.index_rune(colors, runes[j])
+            distance := 6
+            from_pos := strings.index_byte(colors, colors[i])
+            to_pos := strings.index_byte(colors, colors[j])
 
-            if from_pos == to_pos {
-                distance = 6    
-            } else if to_pos > from_pos {
+            if to_pos > from_pos {
                 distance = to_pos - from_pos
-            } else {
-                distance = 6 + (to_pos - from_pos)
+            } else if to_pos < from_pos {
+                distance += (to_pos - from_pos)
             }
-            key := [2]rune{runes[i], runes[j]}
-            distances[key] = distance
+            distances[[2]byte{colors[i], colors[j]}] = distance
         }
     }
-    // strings.index_rune
 }
 
 solve1 :: proc (filename: string) {
@@ -36,22 +30,19 @@ solve1 :: proc (filename: string) {
 		panic("cannot read file")
 	}
     result := 0
-    distances := make(map[[2]rune]int)
+    distances := make(map[[2]byte]int)
     pre_calculate_distances(&distances)
+    current := u8('r')
 
-	input := string(data)
-    current := 'r'
-
-    for c in input {
-        key := [2]rune{current, c}
-        result += distances[key]
+    for c in data {
+        result += distances[[2]byte{current, c}]
         current = c
     }
 
 	fmt.println("Part 1 result: ", result)
 }
 
-sort_program :: proc(bytes: []u8, distances: map[[2]rune]int) {
+sort_program :: proc(bytes: []u8, distances: map[[2]byte]int) {
     n := len(bytes)
     if n < 2 {
         return
@@ -61,10 +52,10 @@ sort_program :: proc(bytes: []u8, distances: map[[2]rune]int) {
     i, j := 0, n-1
 
     loop: for {
-        for distances[[2]rune{'r', rune(bytes[i])}] > distances[[2]rune{'r', rune(p)}] {
+        for distances[[2]byte{'r', bytes[i]}] > distances[[2]byte{'r', p}] {
             i += 1
         }
-        for distances[[2]rune{'r', rune(p)}] > distances[[2]rune{'r', rune(bytes[j])}] {
+        for distances[[2]byte{'r', p}] > distances[[2]byte{'r', bytes[j]}] {
             j -= 1
         }
 
@@ -89,19 +80,16 @@ solve2 :: proc (filename: string) {
         panic("cannot read file")
     }
     result := 0
-    distances := make(map[[2]rune]int)
+    distances := make(map[[2]byte]int)
     pre_calculate_distances(&distances)
 
-    input := string(data)
-    current := 'r'
+    current := u8('r')
     
-    bytes := transmute([]u8)input
-    sort_program(bytes, distances)
+    sort_program(data, distances)
     
-    for c in bytes {
-        key := [2]rune{current, rune(c)}
-        result += distances[key]
-        current = rune(c)
+    for c in data {
+        result += distances[[2]byte{current, c}]
+        current = c
     }
 
     fmt.println("Part 2 result: ", result)
