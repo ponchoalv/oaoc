@@ -61,7 +61,6 @@ sort_program :: proc(bytes: []u8, distances: map[[2]rune]int) {
     i, j := 0, n-1
 
     loop: for {
-        // Actualiza las claves dentro de los bucles internos para que avancen i y j
         for distances[[2]rune{'r', rune(bytes[i])}] > distances[[2]rune{'r', rune(p)}] {
             i += 1
         }
